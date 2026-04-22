@@ -2,6 +2,7 @@ package com.mizu.controllers;
 
 import com.mizu.dto.AnimeDetailsDto;
 import com.mizu.dto.AnimeSeachDto;
+import com.mizu.dto.EpisodesDto;
 import com.mizu.services.AnitubeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ public class AnitubeController {
     private final String URL_BASE = "anitube";
     private final String URL_SEACH = URL_BASE + "/seach";
     private final String URL_DETAILS = URL_BASE + "/details";
+    private final String URL_EPISODE = URL_BASE + "/episode";
 
     private final AnitubeService anitubeService;
 
@@ -29,6 +31,11 @@ public class AnitubeController {
     @GetMapping(URL_DETAILS)
     public ResponseEntity<AnimeDetailsDto> details(@RequestParam(name = "id") final String id) {
         return ResponseEntity.ok().body(anitubeService.details(id));
+    }
+
+    @GetMapping(URL_EPISODE)
+    public ResponseEntity<EpisodesDto> episode(@RequestParam(name = "id") final String id) {
+        return ResponseEntity.ok().body(anitubeService.episode(id));
     }
 
 

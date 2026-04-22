@@ -1,9 +1,6 @@
 package com.mizu.services;
 
-import com.microsoft.playwright.Browser;
-import com.microsoft.playwright.BrowserContext;
-import com.microsoft.playwright.Locator;
-import com.microsoft.playwright.Page;
+import com.microsoft.playwright.*;
 import com.mizu.dto.AnimeDetailsDto;
 import com.mizu.dto.AnimeSeachDto;
 import com.mizu.dto.EpisodesDto;
@@ -82,6 +79,29 @@ public class AnitubeService {
             }).toList());
 
             return animeDetailsDto;
+        }
+    }
+
+    public EpisodesDto episode(final String id) {
+        try (BrowserContext context = browser.newContext(contextOptions)) {
+            Page page = context.newPage();
+
+            EpisodesDto episodesDto = new EpisodesDto();
+
+            page.onRequest(req -> {
+                if (req.url().contains("m3u8")) {
+                    episodesDto.setId(req.url());
+                }
+            });
+
+            String link = URL + "/video/" + id;
+            page.navigate(link);
+            page.waitForTimeout(5000);
+
+            String title = page.locator("h1").innerText();
+            episodesDto.setTitle(title);
+
+            return episodesDto;
         }
     }
 }
