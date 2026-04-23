@@ -7,6 +7,7 @@ import com.mizu.services.AnitubeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,6 +21,7 @@ public class AnitubeController {
     private final String URL_SEACH = URL_BASE + "/seach";
     private final String URL_DETAILS = URL_BASE + "/details";
     private final String URL_EPISODE = URL_BASE + "/episode";
+    private final String URL_ALL_EPISODE = URL_EPISODE + "/all";
 
     private final AnitubeService anitubeService;
 
@@ -36,6 +38,11 @@ public class AnitubeController {
     @GetMapping(URL_EPISODE)
     public ResponseEntity<EpisodesDto> episode(@RequestParam(name = "id") final String id) {
         return ResponseEntity.ok().body(anitubeService.episode(id));
+    }
+
+    @GetMapping(URL_ALL_EPISODE)
+    public ResponseEntity<List<EpisodesDto>> allEpisodes(@RequestBody final List<EpisodesDto> ids) {
+        return ResponseEntity.ok().body(anitubeService.allEpisodes(ids));
     }
 
 

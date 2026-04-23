@@ -20,7 +20,7 @@ public class PlaywrightConfig {
     public Browser browser(Playwright playwright) {
         return playwright.chromium().launch(
                 new BrowserType.LaunchOptions()
-                        .setHeadless(false)
+                        .setHeadless(true)
                         .setArgs(List.of(
                                 "--disable-blink-features=AutomationControlled",
                                 "--no-sandbox",

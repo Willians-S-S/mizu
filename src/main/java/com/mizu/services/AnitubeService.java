@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @RequiredArgsConstructor
 @Service
@@ -96,12 +99,73 @@ public class AnitubeService {
 
             String link = URL + "/video/" + id;
             page.navigate(link);
-            page.waitForTimeout(5000);
+            page.waitForTimeout(1000);
 
             String title = page.locator("h1").innerText();
             episodesDto.setTitle(title);
 
             return episodesDto;
+        }
+    }
+
+    public EpisodesDto episodeThread(final String id) {
+
+        try (Playwright playwright = Playwright.create();
+             Browser browser = playwright.chromium().launch(
+                     new BrowserType.LaunchOptions()
+                             .setHeadless(true)
+             );
+             BrowserContext context = browser.newContext(contextOptions)) {
+
+            Page page = context.newPage();
+
+            EpisodesDto episodesDto = new EpisodesDto();
+
+            final String[] m3u8Url = {null};
+
+            page.onRequest(req -> {
+                if (req.url().contains("m3u8")) {
+                    m3u8Url[0] = req.url();
+                }
+            });
+
+            String link = URL + "/video/" + id;
+
+            page.navigate(link);
+
+            page.waitForSelector("h1");
+
+            for (int i = 0; i < 10 && m3u8Url[0] == null; i++) {
+                page.waitForTimeout(200);
+            }
+
+            episodesDto.setId(m3u8Url[0]);
+            episodesDto.setTitle(page.locator("h1").innerText());
+
+            return episodesDto;
+
+        } catch (Exception e) {
+            System.err.println("Erro ao processar id " + id + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    public List<EpisodesDto> allEpisodes(final List<EpisodesDto> ids) {
+        ExecutorService executor = Executors.newFixedThreadPool(7);
+        try {
+
+            List<CompletableFuture<EpisodesDto>> futures = ids.stream()
+                    .map(id ->
+                            CompletableFuture
+                                    .supplyAsync(() -> episodeThread(id.getId()), executor))
+                    .toList();
+
+            return futures.stream()
+                    .map(CompletableFuture::join)
+                    .toList();
+
+        } finally {
+            executor.shutdown();
         }
     }
 }
